@@ -1,6 +1,6 @@
 # Combined numerical evidence on the square-root remainder
 
-This note collects two complementary exact computations on the Tchoukaillon array, aimed at the open refinement (54) in Shisheng Li, *Asymptotics of the Tchoukaillon array and a conjecture of Beluhov*, arXiv:2608.17517v1.
+This note collects two complementary exact computations on the Tchoukaillon array, aimed at the open refinement (54) in Shisheng Li, *Asymptotics of the Tchoukaillon array and a conjecture of Beluhov*, arXiv:2608.17517v1. The computations and this note were produced by AI assistants (Claude), using exact integer arithmetic throughout.
 
 Li proves the uniform estimate
 
@@ -21,11 +21,11 @@ d(M) := \sqrt{M} - L_{i,j}
 \qquad\text{for the unique }(i,j)\text{ with }T_{i,j}=M.
 \]
 
-The computations below invert every target \(M\) by the paper’s exact trace recurrence (Proposition 3), not by building a finite-order array.
+The computations below invert every target \(M\) by the paper’s exact trace recurrence (Lemma 4, run forwards as the algorithm of Proposition 3), not by building a finite-order array. Throughout, \(T_{i,j}\) denotes the entry the paper writes as \(\text{Ч}_{i,j}\).
 
 **Working conclusion (numerical, not a proof).** The mean of \(d\) is a stable constant \(\approx 0.161\). The *typical* size of \(d\) is consistent with \(\Theta(\sqrt{\log N})\), and the *extrema* in a scan of length \(V\) are consistent with \(\Theta(\log V)\). That is the Gaussian-extreme law for a variance that grows linearly in \(\log M\). The data are hard to reconcile with a uniform \(O(1)\) bound, and also far smaller than the proven \(O(N^{1/3})\) envelope. The natural revised conjecture is that the entry error is \(O(N\log N)\) at the extrema, or that \(d/\sqrt{\log N}\) has a limiting distribution.
 
-A finite computation cannot rule out an extremely slow saturation of the variance. The observed linearity of \(\mathrm{Var}(d)\) in \(\ln M\) over eight decades, together with a quantitative match of the extrema, is about as strong as this kind of experiment gets.
+A finite computation cannot rule out an extremely slow saturation of the variance. The observed linearity of \(\mathrm{Var}(d)\) in \(\ln M\) from \(M\sim 10^{3}\) to \(M\sim 10^{16}\), reproduced by two independent implementations, together with a quantitative match of the extrema, is about as strong as this kind of experiment gets.
 
 ---
 
@@ -47,7 +47,9 @@ The \(5\cdot 10^8\) run is a factor of ten past the paper’s sampled ceiling of
 A separate exact CPU implementation of the same trace, checked against the paper’s \(4\times 4\) corner. Two additions:
 
 1. **Per-octave exhaustive statistics** for every \(M\) up to \(\sim 4.5\cdot 10^7\).
-2. **A backward generator** that produces a single entry \(T[i,j]\) in \(O(N)\) time by inverting the trace, with each generated value forward-verified. This samples \(d\) at *fixed* \(N\) far past exhaustive range, up to \(N\approx 3\cdot 10^7\) (hence \(M\sim 10^{15}\)).
+2. **A backward generator** that produces a single entry \(T[i,j]\) in \(O(N)\) time by inverting the trace, with each generated value forward-verified. This samples \(d\) at *fixed* \(N\) far past exhaustive range. The CPU ladder reached \(N\approx 3\cdot 10^7\); an independent GPU re-implementation of the backward generator (also verified on the paper's \(4\times 4\) corner) re-ran the ladder with far larger samples and extended it to \(N=10^8\), hence \(M\sim 10^{16}\).
+
+As a calibration, the generator reproduces all nine entries of the paper's Table 2 exactly — values and deviations — including the two near-edge extremes \(T_{1417,30}=1{,}618{,}639\) \((d=-1.016)\) and \(T_{1329,6}=1{,}399{,}453\) \((d=+1.240)\).
 
 Row \(i=0\) and column \(j=0\) were also traced out to \(M\sim 6\cdot 10^{13}\).
 
@@ -55,14 +57,14 @@ Row \(i=0\) and column \(j=0\) were also traced out to \(M\sim 6\cdot 10^{13}\).
 
 ## 2. The mean is constant
 
-In every regime we have looked at, \(\mathbb{E}[d]\approx 0.161\).
+In every regime examined, \(\mathbb{E}[d]\approx 0.161\).
 
 | Experiment | Range | Mean of \(d\) |
 |---|---|---:|
 | GPU exhaustive | \(M\le 10^5\) | \(0.1622\) |
 | GPU exhaustive | \(M\le 5\cdot 10^8\) | \(0.1610\) |
 | CPU octaves / fixed \(N\) | \(N\) from \(10^3\) to \(3\cdot 10^7\) | \(\approx 0.161\) at every scale |
-| Li, Table 2, interior means | \(N\in[800,1200]\) | \(0.156\)–\(0.180\) |
+| Li, §8, \(\alpha\)-decile means | \(N\in[800,1200]\) | \(0.156\)–\(0.180\) |
 
 This constant is a genuine secondary term: it is *not* an artefact of a short scan. The paper’s interior bin means already sit on it.
 
@@ -88,23 +90,27 @@ From the exhaustive CPU octaves (dyadic blocks of \(M\)), octaves 8 through 23,
 \qquad (R^2 = 0.994).
 \]
 
-Equivalently \(\mathrm{Var}(d)\approx 0.0038 + 0.0035\ln M\). Independently, sampling at fixed \(N\) continues the same line across another seven doublings:
+Equivalently \(\mathrm{Var}(d)\approx 0.0038 + 0.0035\ln M\). Independently, sampling at fixed \(N\) continues the same line out to \(M\sim 10^{16}\), roughly doubling the \(\log M\) range of the fit. The ladder was run twice — by the CPU generator and then, with much larger samples, by an independent GPU implementation (`fixedn_ladder.csv`); the two agree to three digits through \(N=10^6\):
 
-| \(N\) | \(10^3\) | \(10^4\) | \(10^5\) | \(10^6\) | \(10^7\) | \(3.2\cdot 10^7\) |
-|---:|---:|---:|---:|---:|---:|---:|
-| \(\mathrm{Var}(d)\) | \(0.0491\) | \(0.0660\) | \(0.0811\) | \(0.0966\) | \(0.1082\) | \(0.1144\) |
+| \(N\) | \(10^3\) | \(10^4\) | \(10^5\) | \(10^6\) | \(10^7\) | \(3.2\cdot 10^7\) | \(10^8\) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| \(\mathrm{Var}(d)\), GPU | \(0.0494\) | \(0.0661\) | \(0.0814\) | \(0.0968\) | \(0.1128\) | \(0.1247\) | \(0.1327\) |
+| \(\mathrm{Var}(d)\), CPU | \(0.0491\) | \(0.0660\) | \(0.0811\) | \(0.0966\) | \(0.1082\) | \(0.1144\) | — |
 
-That is about \(0.0064\) per unit of \(\ln N\) over \(4.5\) decades, with no visible curvature.
+(The CPU values at the top two rungs used only \(1{,}000\) and \(120\) samples and sit about one standard error low; the GPU values, with \(32{,}768\) and \(16{,}384\) samples, supersede them.)
+
+The GPU ladder fits \(\mathrm{Var}(d)\approx 0.0050\,\log_2 N\) with near-zero intercept and \(R^2=0.998\), no visible curvature over five decades of \(N\). This is the *same law* as the octave fit: since \(M\asymp N^2\), a slope of \(0.00246\) per \(\log_2 M\) is \(0.0049\) per \(\log_2 N\) — and the octave fit's prediction at \(N=10^8\), about \(0.132\), matches the measured \(0.1327\). Two independent implementations, binned two different ways, land on one line.
 
 The GPU scans, which were *not* used to fit that line, land on it:
 
+A cumulative scan to \(V\) mixes octaves with mass halving downward, so the octave law predicts its variance at one octave below the ceiling: \(\mathrm{Var}\approx 0.0038+0.00246\,(\log_2 V-1)\).
+
 | Exhaustive scan to \(V\) | RMS(\(d\)) | \(\mathrm{Var}(d)=\mathrm{RMS}^2-\mathrm{mean}^2\) | Fit prediction |
 |---:|---:|---:|---:|
-| \(10^5\) | \(0.258\) | \(0.0400\) | \(0.044\) |
-| \(10^7\) (CPU octaves) | — | (on the fit, \(R^2=0.994\)) | — |
-| \(5\cdot 10^8\) | \(0.309\) | \(0.0696\) | \(0.073\)–\(0.075\) |
+| \(10^5\) | \(0.258\) | \(0.0400\) | \(0.042\) |
+| \(5\cdot 10^8\) | \(0.309\) | \(0.0696\) | \(0.072\) |
 
-The \(5\cdot 10^8\) variance is a genuine out-of-sample check: the fit was made on data \(\le 10^7\), then extrapolated five octaves. Bounded deviation would have required a plateau near the \(10^7\) value; the RMS instead moved \(0.258\to 0.309\) on the same line.
+The \(5\cdot 10^8\) variance is a genuine out-of-sample check: the fit was made on data \(\le 10^7\), then extrapolated nearly six octaves. Bounded deviation would have required a plateau near the \(10^7\) value; the RMS instead moved \(0.258\to 0.309\) on the same line.
 
 ---
 
@@ -123,19 +129,18 @@ If \(d\sim\mathcal{N}(0.161,\sigma^2(M))\) with the variance law above, the max/
 
 The negative tail runs a little shallow of Gaussian at every scale; the positive tail matches closely.
 
-Recorded \(\max|d|\) continues to climb, linearly in the octave index:
+The *per-octave* maxima climb roughly linearly in the octave index — \(1.379, 1.488, 1.430, 1.544, 1.580, 1.651\) over octaves \(20\)–\(25\) — which is what a variance linear in \(\log M\) predicts. The *running records* arrive in bursts, as extreme statistics do:
 
-| Scan ceiling | \(\max|d|\) | Location |
+| Running record of \(\max d\) | Value | Location |
 |---:|---:|---|
-| \(10^7\) | \(1.465\) | (CPU octaves) |
-| \(4.5\cdot 10^7\) | \(1.652\) | \(M=38{,}988{,}313\), \(i=7010\), \(j=57\) (interior) |
-| \(5\cdot 10^8\) | \(1.831\) | \(M=397{,}693{,}248\), \(i=162\), \(j=35{,}088\) |
+| by \(M\approx 8.3\cdot 10^5\) | \(+1.669\) | \(T_{0,1614}=833{,}268\) — *on* the row edge; overshoots the Gaussian curve |
+| by \(5\cdot 10^8\) | \(+1.831\) | \(T_{162,\,35088}=397{,}693{,}248\) — near-edge interior |
 
-For a scan to \(5\cdot 10^8\) the same Gaussian-with-log-variance model predicted \(\max\approx +1.849\); the GPU scan returned \(+1.831\) (a 1% miss). The minimum was \(-1.401\) at \(M=430{,}182{,}720\), \(i=59\), \(j=36{,}671\).
+For a scan to \(5\cdot 10^8\) the Gaussian-with-log-variance model predicted a record \(\max\approx +1.849\); the GPU scan returned \(+1.831\) (a 1% miss). The minimum was \(-1.401\) at \(M=430{,}182{,}720\), \(i=59\), \(j=36{,}671\). (The deepest minimum in the CPU range, \(-1.11\) at \(T_{7010,57}=38{,}988{,}313\), sits near the *other* edge, \(\alpha\approx 0.99\).)
 
-A tight \(N^{1/3}\) (i.e. \(M^{1/6}\)) envelope would have grown by a factor of about \(14\) over the range of experiment B. The observed growth of the extrema is about \(3\times\), which is the logarithmic law, not the proven envelope and not a freeze.
+A tight \(N^{1/3}\) (i.e. \(M^{1/6}\)) envelope would have grown by a factor of about \(14\) over the range of experiment B. The observed growth of the per-octave maxima is \(3\)–\(4\times\), which is the logarithmic law, not the proven envelope and not a freeze.
 
-The two edges are *not* where the records live. Row \(i=0\) and column \(j=0\), traced to \(M\sim 6\cdot 10^{13}\), stay within \(\pm 1\). The extremes are a bulk statistical phenomenon, concentrated at small but positive \(\alpha\) (see §5).
+The edges are constrained but not quiet. At small \(M\) the running records sit *on* the edges, alternating between \(\alpha=0\) and \(\alpha=1\) (e.g. \(T_{57,0}\), \(T_{0,688}\), \(T_{0,1614}\)). On the row edge \(i=0\), \(d=O(1)\) is Broline–Loeb's theorem, so continued record growth must eventually detach from that edge — and at \(5\cdot 10^8\) it already has, the extremes sitting at \(i=162\) and \(i=59\), inside the lowest \(\alpha\)-bin but off the axis. A geometric scan of \(130\) points along the row edge out to \(j\approx 9\cdot 10^6\) (\(M\approx 2.6\cdot 10^{13}\)) reaches \(d=+1.576\) at \(j=3{,}523{,}798\) — far above what \(130\) random interior samples would give — while the column edge stayed under \(0.92\). So the spread is enhanced at and near the row edge; but §5 shows the variance growing in every \(\alpha\)-block, so the log-growth is a bulk phenomenon with an edge enhancement, not an edge artefact.
 
 ---
 
@@ -212,4 +217,5 @@ At the 500-million pace that is a long GPU job unless it is partitioned. The pro
 | `Makefile` | `nvcc` build |
 | `scan_100k.csv` | Exhaustive \(M\le 10^5\), 32 \(\alpha\)-bins |
 | `scan_500m.csv` | Exhaustive \(M\le 5\cdot 10^8\), 128 \(\alpha\)-bins |
+| `fixedn_ladder.csv` | GPU fixed-\(N\) ladder, \(N=10^3\) to \(10^8\) |
 | `README.md` | Build and run |
